@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AssetTrack is a simple open-source IT asset management dashboard.">
+  <title>AssetTrack — IT Asset Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">A</span>
+        <span>asset<span class="brand-light">track</span><small>IT ASSET MANAGEMENT</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-view="assets"><span class="nav-icon">▣</span> All assets <span class="nav-count" id="navAssetCount">0</span></button>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">✦</div>
+          <strong>Stay in control</strong>
+          <p>Keep your equipment, assignments and maintenance history in one place.</p>
+          <a href="https://github.com/" target="_blank" rel="noreferrer">Explore GitHub ↗</a>
+        </div>
+        <div class="user-mini"><div class="avatar">IT</div><div><strong>IT Workspace</strong><small>Local administrator</small></div><span class="online-dot"></span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="top-actions"><span class="system-status"><i></i> System operational</span><button class="icon-button" id="exportBtn" title="Export assets as CSV">⇩</button><button class="primary-button" id="addAssetTop">＋ Add asset</button></div>
+      </header>
+
+      <section class="page-content" id="overviewView">
+        <div class="welcome-row">
+          <div><div class="eyebrow">ASSET MANAGEMENT</div><h1>Good day, IT team <span>✦</span></h1><p class="subheading">Here’s what’s happening with your equipment today.</p></div>
+          <div class="date-chip"><span>◷</span><span id="todayDate"></span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total assets</span><span class="stat-icon purple">▣</span></div><div class="stat-number" id="statTotal">—</div><div class="stat-foot">Registered equipment</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Assigned</span><span class="stat-icon blue">↗</span></div><div class="stat-number" id="statAssigned">—</div><div class="stat-foot">Currently in use</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Available</span><span class="stat-icon green">✓</span></div><div class="stat-number" id="statAvailable">—</div><div class="stat-foot">Ready to deploy</div></article>
+          <article class="stat-card"><div class="stat-top"><span>In maintenance</span><span class="stat-icon amber">⚒</span></div><div class="stat-number" id="statMaintenance">—</div><div class="stat-foot">Needs attention</div></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel asset-panel">
+            <div class="panel-heading"><div><h2>Recently added assets</h2><p>Your latest registered equipment</p></div><button class="text-button" id="viewAllBtn">View all assets →</button></div>
+            <div class="table-wrap"><table><thead><tr><th>ASSET</th><th>CATEGORY</th><th>LOCATION</th><th>STATUS</th></tr></thead><tbody id="recentAssets"></tbody></table></div>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Maintenance activity</h2><p>Latest service records</p></div><span class="panel-kicker">RECENT</span></div>
+            <div id="maintenanceFeed" class="activity-list"></div>
+            <div class="warranty-note"><span class="warranty-icon">!</span><div><strong id="warrantyCount">0 assets</strong><p>Warranty expiring in the next 60 days</p></div></div>
+          </section>
+        </div>
+        <section class="panel category-panel"><div class="panel-heading"><div><h2>Asset categories</h2><p>Equipment distribution across your workspace</p></div></div><div id="categoryBars" class="category-bars"></div></section>
+      </section>
+
+      <section class="page-content hidden" id="assetsView">
+        <div class="list-heading"><div><div class="eyebrow">INVENTORY</div><h1>All assets</h1><p class="subheading">Manage, assign and maintain your IT equipment.</p></div><button class="primary-button" id="addAssetList">＋ Add asset</button></div>
+        <section class="panel inventory-panel">
+          <div class="filters"><div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search tag, name, serial number..."></div><select id="statusFilter"><option value="">All statuses</option><option>Available</option><option>Assigned</option><option>Maintenance</option><option>Retired</option></select><select id="categoryFilter"><option value="">All categories</option><option>Laptop</option><option>Desktop</option><option>Printer</option><option>Networking</option><option>POS</option><option>Mobile</option><option>Other</option></select><button class="secondary-button" id="clearFilters">Clear</button></div>
+          <div class="table-wrap"><table class="inventory-table"><thead><tr><th>ASSET DETAILS</th><th>TAG / SERIAL</th><th>CATEGORY</th><th>ASSIGNED TO</th><th>LOCATION</th><th>STATUS</th><th></th></tr></thead><tbody id="assetRows"></tbody></table></div>
+          <div class="table-footer"><span id="resultCount">0 assets</span><span>AssetTrack inventory</span></div>
+        </section>
+      </section>
+      <footer class="footer"><span>AssetTrack <b>•</b> Open-source IT asset management</span><span>Built for teams that keep things running.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="assetModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><div class="eyebrow">ASSET RECORD</div><h2 id="modalTitle">Add new asset</h2><p>Enter the equipment details below.</p></div><button class="close-button" data-close="assetModal" aria-label="Close">×</button></div>
+      <form id="assetForm">
+        <input type="hidden" id="assetId">
+        <div class="form-grid">
+          <label>Asset tag <em>*</em><input id="assetTag" required placeholder="e.g. AT-1005"></label>
+          <label>Asset name <em>*</em><input id="assetName" required placeholder="e.g. Dell Latitude 5450"></label>
+          <label>Category <em>*</em><select id="assetCategory" required><option value="">Select category</option><option>Laptop</option><option>Desktop</option><option>Printer</option><option>Networking</option><option>POS</option><option>Mobile</option><option>Monitor</option><option>Peripheral</option><option>Other</option></select></label>
+          <label>Brand<input id="assetBrand" placeholder="e.g. Dell"></label>
+          <label>Model<input id="assetModel" placeholder="Model number"></label>
+          <label>Serial number<input id="assetSerial" placeholder="Serial number"></label>
+          <label>Status<select id="assetStatus"><option>Available</option><option>Assigned</option><option>Maintenance</option><option>Retired</option></select></label>
+          <label>Condition<select id="assetCondition"><option>Good</option><option>Fair</option><option>Needs repair</option><option>Damaged</option></select></label>
+          <label>Location<input id="assetLocation" placeholder="e.g. Riyadh HQ"></label>
+          <label>Assigned to<input id="assetAssigned" placeholder="Employee name"></label>
+          <label>Purchase date<input id="assetPurchase" type="date"></label>
+          <label>Warranty expiry<input id="assetWarranty" type="date"></label>
+          <label class="full-width">Notes<textarea id="assetNotes" rows="3" placeholder="Additional details..."></textarea></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="secondary-button" data-close="assetModal">Cancel</button><button type="submit" class="primary-button" id="saveAssetBtn">Save asset</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="maintenanceModal">
+    <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="maintenanceTitle">
+      <div class="modal-header"><div><div class="eyebrow">SERVICE HISTORY</div><h2 id="maintenanceTitle">Log maintenance</h2><p id="maintenanceAssetName"></p></div><button class="close-button" data-close="maintenanceModal" aria-label="Close">×</button></div>
+      <form id="maintenanceForm"><input type="hidden" id="maintenanceAssetId">
+        <label>Date<input id="maintenanceDate" type="date" required></label>
+        <label>Description<textarea id="maintenanceDescription" rows="3" required placeholder="Describe the work performed..."></textarea></label>
+        <div class="form-grid two-col"><label>Cost<input id="maintenanceCost" type="number" min="0" step="0.01" value="0"></label><label>Performed by<input id="maintenanceBy" placeholder="Technician / vendor"></label></div>
+        <div class="modal-actions"><button type="button" class="secondary-button" data-close="maintenanceModal">Cancel</button><button type="submit" class="primary-button">Save record</button></div>
+      </form>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
